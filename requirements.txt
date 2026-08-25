@@ -1,7 +1,2 @@
 flask>=3.0
-opencv-python>=4.8
-cvzone>=1.6
-ultralytics>=8.0
-mediapipe>=0.10
-pygame>=2.5
-numpy>=1.24
+gunicorn>=21.0
