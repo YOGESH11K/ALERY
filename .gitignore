@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+*.pyo
+alarm.wav
+backend_alarm_test.wav
+cloudflared.exe
+tunnel.log
+tunnel_err.log
+server.log
+server_err.log
+*.pt
+*.task
+.DS_Store
+venv/
+.env

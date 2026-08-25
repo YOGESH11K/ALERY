@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALERY - Smart Study Monitor</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0a0a0f;--card:#12121a;--card2:#1a1a2e;--border:#2a2a3e;
+  --accent:#7c3aed;--accent2:#a855f7;--green:#10b981;--red:#ef4444;
+  --orange:#f59e0b;--blue:#3b82f6;--text:#e2e8f0;--muted:#64748b;
+  --glow:0 0 40px rgba(124,58,237,0.15);
+}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* Animated Background */
+body::before{content:'';position:fixed;top:0;left:0;width:100%;height:100%;
+  background:radial-gradient(ellipse at 20% 50%,rgba(124,58,237,0.08) 0%,transparent 50%),
+             radial-gradient(ellipse at 80% 20%,rgba(59,130,246,0.06) 0%,transparent 50%),
+             radial-gradient(ellipse at 50% 80%,rgba(168,85,247,0.05) 0%,transparent 50%);
+  z-index:0;pointer-events:none}
+
+.app{position:relative;z-index:1;max-width:1400px;margin:0 auto;padding:20px}
+
+/* Header */
+.header{display:flex;align-items:center;justify-content:space-between;padding:20px 0 30px;border-bottom:1px solid var(--border);margin-bottom:30px}
+.logo{display:flex;align-items:center;gap:14px}
+.logo-icon{width:48px;height:48px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 0 30px rgba(124,58,237,0.4)}
+.logo h1{font-size:28px;font-weight:800;background:linear-gradient(135deg,#fff,var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.logo p{font-size:12px;color:var(--muted);font-weight:500;letter-spacing:2px;text-transform:uppercase}
+.header-status{display:flex;align-items:center;gap:12px}
+.live-dot{width:10px;height:10px;border-radius:50%;background:var(--green);animation:pulse 2s infinite;box-shadow:0 0 10px var(--green)}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.3)}}
+.live-label{font-size:13px;font-weight:600;color:var(--green);text-transform:uppercase;letter-spacing:1px}
+
+/* Grid */
+.grid{display:grid;grid-template-columns:1fr 340px;gap:24px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.sidebar{order:-1}}
+
+/* Video Card */
+.video-card{background:var(--card);border-radius:20px;border:1px solid var(--border);overflow:hidden;box-shadow:var(--glow);position:relative}
+.video-card .video-wrapper{position:relative;width:100%;aspect-ratio:4/3;background:#000;display:flex;align-items:center;justify-content:center}
+.video-card img{width:100%;height:100%;object-fit:cover;display:block}
+.video-badge{position:absolute;top:16px;left:16px;background:rgba(0,0,0,0.7);backdrop-filter:blur(12px);padding:8px 16px;border-radius:10px;border:1px solid rgba(255,255,255,0.1);font-size:12px;font-weight:600;display:flex;align-items:center;gap:8px}
+.video-badge .rec{width:8px;height:8px;border-radius:50%;background:var(--red);animation:pulse 1.5s infinite}
+
+/* Status Bar */
+.status-bar{padding:20px 24px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border);background:var(--card)}
+.status-pill{display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:12px;font-size:13px;font-weight:600;transition:all .3s}
+.status-pill.alert{background:rgba(16,185,129,0.15);color:var(--green);border:1px solid rgba(16,185,129,0.3)}
+.status-pill.drowsy{background:rgba(245,158,11,0.15);color:var(--orange);border:1px solid rgba(245,158,11,0.3);animation:shake .5s infinite}
+.status-pill.phone{background:rgba(239,68,68,0.15);color:var(--red);border:1px solid rgba(239,68,68,0.3);animation:shake .5s infinite}
+.status-pill.noface{background:rgba(100,116,139,0.15);color:var(--muted);border:1px solid rgba(100,116,139,0.3)}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+
+.btn-snooze{padding:10px 24px;border-radius:12px;border:1px solid var(--border);background:var(--card2);color:var(--text);font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;font-family:inherit}
+.btn-snooze:hover{background:var(--accent);border-color:var(--accent);transform:translateY(-1px);box-shadow:0 4px 20px rgba(124,58,237,0.4)}
+
+/* Sidebar */
+.sidebar{display:flex;flex-direction:column;gap:20px}
+.card{background:var(--card);border-radius:16px;border:1px solid var(--border);padding:20px;transition:all .3s}
+.card:hover{border-color:rgba(124,58,237,0.3);box-shadow:0 0 30px rgba(124,58,237,0.08)}
+.card-title{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.card-title svg{width:16px;height:16px;opacity:.6}
+
+/* Eye Ratio Gauge */
+.gauge{position:relative;width:100%;height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.gauge-ring{width:140px;height:140px;border-radius:50%;background:conic-gradient(var(--accent) 0%, var(--green) 40%, var(--green) 100%);display:flex;align-items:center;justify-content:center;position:relative}
+.gauge-ring::before{content:'';position:absolute;width:110px;height:110px;border-radius:50%;background:var(--card)}
+.gauge-value{position:relative;z-index:1;font-size:36px;font-weight:800}
+.gauge-label{margin-top:8px;font-size:12px;color:var(--muted);font-weight:500}
+.gauge-threshold{margin-top:4px;font-size:11px;color:var(--orange);font-weight:600}
+
+/* Stats Grid */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:var(--card2);border-radius:12px;padding:16px;text-align:center;border:1px solid var(--border);transition:all .3s}
+.stat:hover{transform:translateY(-2px);border-color:rgba(124,58,237,0.3)}
+.stat-value{font-size:24px;font-weight:800;margin-bottom:4px}
+.stat-value.green{color:var(--green)}
+.stat-value.red{color:var(--red)}
+.stat-value.orange{color:var(--orange)}
+.stat-value.purple{color:var(--accent2)}
+.stat-label{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:1px}
+
+/* Alert Log */
+.alert-list{max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.alert-list::-webkit-scrollbar{width:4px}
+.alert-list::-webkit-scrollbar-track{background:transparent}
+.alert-list::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+.alert-item{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--card2);border-radius:10px;border:1px solid var(--border);animation:slideIn .3s ease}
+@keyframes slideIn{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:translateX(0)}}
+.alert-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.alert-dot.warn{background:var(--orange)}
+.alert-dot.danger{background:var(--red)}
+.alert-dot.info{background:var(--blue)}
+.alert-time{font-size:11px;color:var(--muted);font-weight:500;white-space:nowrap}
+.alert-msg{font-size:12px;font-weight:500;color:var(--text)}
+.empty-state{text-align:center;padding:30px;color:var(--muted);font-size:13px}
+
+/* Camera Selector */
+.cam-select{width:100%;padding:10px 14px;background:var(--card2);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:13px;font-family:inherit;font-weight:500;cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%2364748b' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.cam-select:focus{outline:none;border-color:var(--accent)}
+
+/* Alert Sound Toggle */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0}
+.toggle{width:44px;height:24px;background:var(--border);border-radius:12px;position:relative;cursor:pointer;transition:all .3s}
+.toggle.on{background:var(--accent)}
+.toggle::after{content:'';position:absolute;width:20px;height:20px;border-radius:50%;background:#fff;top:2px;left:2px;transition:all .3s}
+.toggle.on::after{left:22px}
+.toggle-label{font-size:13px;font-weight:500}
+
+/* Footer */
+.footer{text-align:center;padding:30px 0 20px;color:var(--muted);font-size:12px;border-top:1px solid var(--border);margin-top:30px}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Header -->
+  <div class="header">
+    <div class="logo">
+      <div class="logo-icon">A</div>
+      <div>
+        <h1>ALERY</h1>
+        <p>Smart Study Monitor</p>
+      </div>
+    </div>
+    <div class="header-status">
+      <div class="live-dot"></div>
+      <span class="live-label" id="connectionLabel">Connecting...</span>
+    </div>
+  </div>
+
+  <!-- Main Grid -->
+  <div class="grid">
+    <!-- Video Feed -->
+    <div class="video-card">
+      <div class="video-wrapper">
+        <img id="videoFeed" src="/video_feed" alt="Live Feed" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22640%22 height=%22480%22><rect fill=%22%23000%22 width=%22640%22 height=%22480%22/><text x=%2250%%22 y=%2250%%22 text-anchor=%22middle%22 fill=%22%2364748b%22 font-size=%2220%22 dy=%22.3em%22>Waiting for camera...</text></svg>'">
+        <div class="video-badge"><div class="rec"></div>LIVE FEED</div>
+      </div>
+      <div class="status-bar">
+        <div class="status-pill noface" id="statusPill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+          <span id="statusText">INITIALIZING...</span>
+        </div>
+        <button class="btn-snooze" onclick="snoozeAlarm()" id="snoozeBtn" style="display:none">
+          Mute Alarm
+        </button>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <!-- Eye Ratio Gauge -->
+      <div class="card">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          Eye Openness
+        </div>
+        <div class="gauge">
+          <div class="gauge-ring" id="gaugeRing">
+            <div class="gauge-value" id="eyeValue">--</div>
+          </div>
+          <div class="gauge-label">Eye Aspect Ratio</div>
+          <div class="gauge-threshold">Threshold: <span id="thresholdVal">18</span></div>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="card">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9l6 6M15 9l-6 6"/></svg>
+          Detection Stats
+        </div>
+        <div class="stats">
+          <div class="stat">
+            <div class="stat-value green" id="focusScore">--</div>
+            <div class="stat-label">Focus Score</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value purple" id="phoneStat">No</div>
+            <div class="stat-label">Phone Detected</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value orange" id="alarmStat">Off</div>
+            <div class="stat-label">Alarm Status</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value" id="faceStat" style="color:var(--muted)">No</div>
+            <div class="stat-label">Face Visible</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="card">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+          Controls
+        </div>
+        <div class="toggle-row">
+          <span class="toggle-label">Alarm Sound</span>
+          <div class="toggle on" id="alarmToggle" onclick="this.classList.toggle('on')"></div>
+        </div>
+        <div class="toggle-row">
+          <span class="toggle-label">Auto-Snooze</span>
+          <div class="toggle" id="autoSnooze" onclick="this.classList.toggle('on')"></div>
+        </div>
+      </div>
+
+      <!-- Alert Log -->
+      <div class="card">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+          Alert Log
+        </div>
+        <div class="alert-list" id="alertList">
+          <div class="empty-state">No alerts yet. Start studying!</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">ALERY v2.0 &mdash; Powered by YOLOv8 + MediaPipe FaceMesh &mdash; Stay Focused!</div>
+</div>
+
+<script>
+let lastStatus = '';
+let alertCount = 0;
+
+function snoozeAlarm() {
+  fetch('/api/stop_alarm', { method: 'POST' });
+}
+
+function addAlert(msg, type) {
+  const list = document.getElementById('alertList');
+  if (list.querySelector('.empty-state')) list.innerHTML = '';
+  const el = document.createElement('div');
+  el.className = 'alert-item';
+  const now = new Date();
+  const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  el.innerHTML = `<div class="alert-dot ${type}"></div><span class="alert-time">${time}</span><span class="alert-msg">${msg}</span>`;
+  list.prepend(el);
+  if (list.children.length > 20) list.lastChild.remove();
+}
+
+function updateUI(data) {
+  const eyeEl = document.getElementById('eyeValue');
+  const statusPill = document.getElementById('statusPill');
+  const statusText = document.getElementById('statusText');
+  const focusEl = document.getElementById('focusScore');
+  const phoneEl = document.getElementById('phoneStat');
+  const alarmEl = document.getElementById('alarmStat');
+  const faceEl = document.getElementById('faceStat');
+  const snoozeBtn = document.getElementById('snoozeBtn');
+  const gaugeRing = document.getElementById('gaugeRing');
+  const connLabel = document.getElementById('connectionLabel');
+
+  connLabel.textContent = 'LIVE';
+  connLabel.style.color = 'var(--green)';
+
+  eyeEl.textContent = data.eye_ratio || '--';
+
+  // Gauge color
+  const ratio = data.eye_ratio || 0;
+  const pct = Math.min((ratio / 50) * 100, 100);
+  const color = data.status === 'ALERT' ? 'var(--green)' : 'var(--red)';
+  gaugeRing.style.background = `conic-gradient(${color} ${pct * 3.6}deg, var(--border) ${pct * 3.6}deg)`;
+
+  // Status pill
+  statusPill.className = 'status-pill';
+  if (data.face_missing) {
+    statusPill.classList.add('noface');
+    statusText.textContent = 'NO FACE DETECTED';
+  } else if (data.phone_detected) {
+    statusPill.classList.add('phone');
+    statusText.textContent = `PHONE DETECTED (${data.phone_confidence}%)`;
+  } else if (data.status === 'DROWSY') {
+    statusPill.classList.add('drowsy');
+    statusText.textContent = 'DROWSY - WAKE UP!';
+  } else if (data.status === 'ALERT') {
+    statusPill.classList.add('alert');
+    statusText.textContent = 'FOCUSED - KEEP GOING!';
+  } else {
+    statusPill.classList.add('noface');
+    statusText.textContent = data.status || 'UNKNOWN';
+  }
+
+  // Stats
+  if (data.status === 'ALERT' && !data.phone_detected && !data.face_missing) {
+    focusEl.textContent = '100';
+    focusEl.className = 'stat-value green';
+  } else if (data.status === 'DROWSY') {
+    focusEl.textContent = '30';
+    focusEl.className = 'stat-value orange';
+  } else {
+    focusEl.textContent = '0';
+    focusEl.className = 'stat-value red';
+  }
+
+  phoneEl.textContent = data.phone_detected ? `${data.phone_confidence}%` : 'No';
+  phoneEl.style.color = data.phone_detected ? 'var(--red)' : 'var(--accent2)';
+  alarmEl.textContent = data.alarm_playing ? 'Active' : 'Off';
+  alarmEl.style.color = data.alarm_playing ? 'var(--red)' : 'var(--orange)';
+  faceEl.textContent = data.face_missing ? 'No' : 'Yes';
+  faceEl.style.color = data.face_missing ? 'var(--muted)' : 'var(--green)';
+
+  snoozeBtn.style.display = data.alarm_playing ? 'inline-flex' : 'none';
+
+  // Log alerts
+  if (data.status === 'DROWSY' && lastStatus !== 'DROWSY') {
+    addAlert('Drowsiness detected!', 'danger');
+  } else if (data.phone_detected && lastStatus !== 'phone') {
+    addAlert(`Phone detected (${data.phone_confidence}%)`, 'danger');
+  } else if (data.face_missing && lastStatus !== 'noface') {
+    addAlert('Face not visible!', 'warn');
+  } else if (data.status === 'ALERT' && lastStatus !== 'ALERT' && lastStatus !== '') {
+    addAlert('Back to focused state', 'info');
+  }
+
+  lastStatus = data.phone_detected ? 'phone' : data.face_missing ? 'noface' : data.status;
+}
+
+// Poll status every 500ms
+setInterval(async () => {
+  try {
+    const res = await fetch('/api/status');
+    const data = await res.json();
+    updateUI(data);
+  } catch (e) {
+    document.getElementById('connectionLabel').textContent = 'DISCONNECTED';
+    document.getElementById('connectionLabel').style.color = 'var(--red)';
+  }
+}, 500);
+
+// Video feed reconnect
+const img = document.getElementById('videoFeed');
+img.onerror = () => {
+  setTimeout(() => { img.src = '/video_feed?' + Date.now(); }, 2000);
+};
+</script>
+</body>
+</html>
