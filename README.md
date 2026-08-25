@@ -1,4 +1,4 @@
-# ALERY - Smart Study Monitor
+# EMPIRE - AI Study Companion
 
 An AI-powered study monitor that detects drowsiness and phone usage in real-time using your webcam.
 

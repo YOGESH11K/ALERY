@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: alery
+    name: empire
     runtime: python
     plan: free
     buildCommand: pip install -r requirements.txt
